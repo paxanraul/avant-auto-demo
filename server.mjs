@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
-import { stock, findCar } from './docs/stock.js';
+import { answerFromCatalog } from './rag.mjs';
 
 const key = process.env.DEEPSEEK_API_KEY;
 const types = {
@@ -36,26 +36,9 @@ async function respond(request, response) {
   counter.count++;
   calls.set(ip, counter);
 
-  const selected = findCar(body.car);
-  const facts = 'Ты консультант демонстрационного автосалона AVANT. Отвечай кратко по-русски по каталогу. ' +
-    'Москва, ул. Примерная, 12. Ежедневно с 10 до 20 по Москве. Цены в рублях. km равен нулю у новых машин. ' +
-    'Не запрашивай контакты, не обещай скидки и не подтверждай бронь. Для пробной записи на тест-драйв и трейд-ин есть формы сайта. ' +
-    'Не выдумывай характеристики и условия. Выбранная машина: ' + (selected?.id || 'нет') +
-    '. Каталог: ' + JSON.stringify(stock);
-  const result = await fetch('https://api.deepseek.com/chat/completions', {
-    method: 'POST',
-    headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: process.env.DEEPSEEK_MODEL || 'deepseek-chat',
-      messages: [{ role: 'system', content: facts }, { role: 'user', content: body.question }],
-      max_tokens: 350, temperature: 0.2
-    }),
-    signal: AbortSignal.timeout(13000)
-  });
-  if (!result.ok) return fail(502);
-  const data = await result.json();
+  const result = await answerFromCatalog(body.question, body.car, key);
   response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-  response.end(JSON.stringify({ answer: data.choices?.[0]?.message?.content }));
+  response.end(JSON.stringify(result));
 }
 
 createServer(async (request, response) => {

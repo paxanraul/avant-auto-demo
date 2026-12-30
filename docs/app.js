@@ -344,8 +344,17 @@ document.addEventListener('click', event => {
 });
 
 
-const inference = $('meta[name=advisor]').content === 'deepseek';
-if (inference) $('.assistant').lastChild.textContent = 'AI-консультант';
+let inference = $('meta[name=advisor]').content === 'deepseek';
+function showAI() {
+  inference = true;
+  $('.assistant').lastChild.textContent = 'AI-консультант';
+}
+if (inference) showAI();
+else if (location.hostname.endsWith('.netlify.app')) fetch('./api/chat')
+  .then(response => response.ok ? response.json() : null)
+  .then(config => { if (config?.enabled) showAI(); })
+  .catch(() => {});
+
 const conversation = [];
 let context;
 const examples = ['Седан до 8 млн', 'Семейный кроссовер', 'Тест-драйв', 'Трейд-ин', 'Адрес и часы работы'];
@@ -418,7 +427,7 @@ function chat(car) {
     input.disabled = true;
     $('.composer button').disabled = true;
     try {
-      const result = await fetch('/api/chat', {
+      const result = await fetch('./api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ question, car: context?.id }),
