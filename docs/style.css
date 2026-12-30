@@ -116,6 +116,8 @@ h1 { font-size: clamp(50px, 5vw, 88px); font-weight: 520 }
 .feature .button { height: 50px; padding: 0 24px; gap: 24px; font-size: 16px }
 .controls { bottom: 8.5%; gap: 10px }
 .controls .circle { border: 1px solid #fffa }
+.rotation .play-icon, .rotation.paused .pause-icon { display: none }
+.rotation.paused .play-icon { display: inline }
 .back { transform: rotate(180deg) }
 .position { gap: 14px; margin-left: 16px; font-size: 14px; color: #fffb; font-variant-numeric: tabular-nums }
 .position span { color: white }

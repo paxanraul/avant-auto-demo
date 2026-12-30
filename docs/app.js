@@ -3,7 +3,13 @@ import { advise } from './advisor.js';
 
 const $ = selector => document.querySelector(selector);
 const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
-const feature = $('.feature');
+const hero = $('.hero');
+const feature = hero.querySelector('.feature');
+const rotation = hero.querySelector('.rotation');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let autoPlay = !reducedMotion.matches;
+let hovering = false;
+let slideTimer;
 const slides = ['911', 'range', 'm4'].map(findCar);
 let current = 0;
 
@@ -22,13 +28,56 @@ function slide(step) {
   $('.track').style.setProperty('--index', current);
 }
 
+function scheduleSlide() {
+  clearTimeout(slideTimer);
+  const focused = hero.contains(document.activeElement) &&
+    document.activeElement !== rotation && document.activeElement.matches(':focus-visible');
+  const running = autoPlay && !hovering && !focused && !document.hidden;
+  feature.setAttribute('aria-live', running ? 'off' : 'polite');
+  if (running) {
+    slideTimer = setTimeout(() => {
+      if (!document.querySelector('dialog[open]')) slide(1);
+      scheduleSlide();
+    }, 6000);
+  }
+}
+
+function setAutoPlay(enabled) {
+  autoPlay = enabled;
+  rotation.classList.toggle('paused', !enabled);
+  rotation.setAttribute('aria-label', enabled ? 'Приостановить автопоказ' : 'Запустить автопоказ');
+  scheduleSlide();
+}
+
+rotation.addEventListener('click', () => setAutoPlay(!autoPlay));
+hero.addEventListener('pointerenter', event => {
+  if (event.pointerType !== 'mouse') return;
+  hovering = true;
+  scheduleSlide();
+});
+hero.addEventListener('pointerleave', event => {
+  if (event.pointerType !== 'mouse') return;
+  hovering = false;
+  scheduleSlide();
+});
+hero.addEventListener('focusin', scheduleSlide);
+hero.addEventListener('focusout', () => setTimeout(scheduleSlide, 0));
+document.addEventListener('visibilitychange', scheduleSlide);
+reducedMotion.addEventListener('change', event => setAutoPlay(!event.matches));
+setAutoPlay(autoPlay);
+
+function manualSlide(step) {
+  slide(step);
+  scheduleSlide();
+}
+
 let swipe;
-$('.hero').addEventListener('touchstart', event => { swipe = event.touches[0]; }, { passive: true });
-$('.hero').addEventListener('touchend', event => {
+hero.addEventListener('touchstart', event => { swipe = event.touches[0]; }, { passive: true });
+hero.addEventListener('touchend', event => {
   if (!swipe) return;
   const dx = event.changedTouches[0].clientX - swipe.clientX;
   const dy = event.changedTouches[0].clientY - swipe.clientY;
-  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) slide(dx < 0 ? 1 : -1);
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) manualSlide(dx < 0 ? 1 : -1);
   swipe = null;
 });
 
@@ -280,7 +329,7 @@ document.addEventListener('click', event => {
   closeMenu();
   if (!target) return;
   const data = target.dataset;
-  if (data.step) slide(Number(data.step));
+  if (data.step) manualSlide(Number(data.step));
   if (data.heart) toggleFavorite(data.heart);
   if (data.type) { filters.type = data.type; render(); }
   if ('reset' in data) { filters = { ...defaults }; render(); }
