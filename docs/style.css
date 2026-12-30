@@ -398,3 +398,10 @@ dialog p + .button, .receipt { margin: 20px 0 0 }
 @media (max-width: 540px) {
   .chat { inset: 0; width: 100%; height: 100dvh; max-height: 100dvh; border-radius: 0; padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom) }
 }
+
+/* На версии Netlify под чатом размещается панель хостинга. */
+body:has(script[data-netlify-site-id]) .assistant {
+  right: 18px;
+  bottom: calc(70px + env(safe-area-inset-bottom));
+}
+body:has(script[data-netlify-site-id]) footer { padding-bottom: 155px }
