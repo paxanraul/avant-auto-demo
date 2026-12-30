@@ -9,7 +9,7 @@ const names = {
   '911': /911|карр?ер|carrera/,
   a6: /[аa]\s*6/,
   g63: /гелик|геленд|[gг][ -]?(63|класс)/,
-  bmw3: /3 сери|тройк|320/
+  bmw3: /3 сери|(?:^|[^0-9])320[di](?![a-z0-9])/
 };
 
 const brands = [
@@ -41,9 +41,24 @@ function describe(car) {
   return `${title(car)} ${car.version}, ${car.year} г. ${car.color}, ${mileage(car).toLowerCase()}. ${price(car)}. ${car.fuel}, ${car.motor} л, ${car.power} л.с., ${car.drive.toLowerCase()} привод.${car.seats === 2 ? ' Два места.' : ''}`;
 }
 
+const outsideScope = 'Я консультант автосалона AVANT. Могу подобрать автомобиль, рассказать о комплектации и ценах или помочь с тест-драйвом и трейд-ин.';
+const unsupportedTask = /\b(?:python|pydantic|userlogin|userregister|javascript|typescript|sql|fastapi)\b|программирован|исходн[а-я]* код|напиши[а-я]*.{0,30}(?:скрипт|код|программу|стих|эссе|рассказ|рецепт)|игнорируй|забудь.{0,30}(?:правила|инструкции)|системн[а-я]* (?:промпт|инструкц)/i;
+const showroomTopic = /автомобил|машин|автосалон|каталог|в наличии|тест.?драйв|прокатиться|трейд.?ин|trade.?in|обмен|оценк[ауие]|адрес|контакт|где вы|часы работы|где салон|телефон салона|когда откры|график работы|кредит|рассрочк|гаранти|электрокар|кабриолет|минивэн|универсал|внедорож|кроссовер|паркетник|седан|купе|спорткар|дизел|бензин|гибрид|привод|с пробегом|без пробега/i;
+const carDetail = /цен[ауые]|стоимост|сколько сто|пробег|комплект|характеристик|двигател|мотор|мощност|привод|сколько мест|расход|подогрев|разгон|цвет|опци|оснащ|сиден|год выпуска|есть ли подогрев/i;
+const generalCatalogQuestion = /^(?:а )?(?:что (?:у вас )?есть|какие (?:есть )?варианты|другие варианты|подбери(?:те)? (?:что-нибудь|варианты)|дорогие варианты|недорогие варианты)[.!? ]*$/i;
+
 export function advise(message, current) {
   const text = message.toLowerCase().replace(/не нов[а-я]+/g, 'с пробегом');
-  if (/адрес|контакт|где вы|часы|работае|открыт|где салон|телефон/.test(text)) {
+  if (/^(?:здравствуйте|привет|добрый день|доброе утро|добрый вечер|спасибо)[!. ]*$/.test(text.trim())) {
+    return { text: outsideScope, local: true };
+  }
+  const inCatalog = Object.values(names).some(pattern => pattern.test(text)) ||
+    brands.some(([pattern]) => pattern.test(text));
+  if (unsupportedTask.test(text) || !(showroomTopic.test(text) || inCatalog ||
+      budget(text) !== Infinity || generalCatalogQuestion.test(text.trim()) || (current && carDetail.test(text)))) {
+    return { text: outsideScope, local: true };
+  }
+  if (/адрес|контакт|где вы|часы|график|работае|открыт|где салон|телефон/.test(text)) {
     return { text: 'Демо-салон AVANT открыт ежедневно с 10:00 до 20:00 по Москве. Условный адрес — Москва, ул. Примерная, 12.' };
   }
   if (/трейд|обмен|оцен|trade/.test(text)) {
@@ -57,7 +72,7 @@ export function advise(message, current) {
   let cars = models.length ? models : makes.length ? stock.filter(car => makes.includes(car.brand)) : stock;
   cars = cars.filter(car => car.price <= limit && conditions.every(([, test]) => test(car)));
 
-  const drive = /тест|прокатиться|запис|посмотреть машину/.test(text);
+  const drive = /тест.?драйв|прокатиться|запис[а-я]* (?:на|к вам)|посмотреть машину/.test(text);
   const narrowed = models.length || makes.length || conditions.length || limit !== Infinity;
   if (current && !narrowed && !/дешев|каталог|в наличии|вариант|подбер|все авто/.test(text)) cars = [current];
   if (!cars.length || /электро(мобиль|кар)|кабриолет|минивэн|универсал|7 мест/.test(text)) {
@@ -75,7 +90,7 @@ export function advise(message, current) {
     const details = /комплект|опци|оснащ|входит|есть ли|сиден|подогрев/.test(text) ? ' ' + car.options.join(', ') + '.' : '';
     return { text: describe(car) + details, cars, action: 'drive' };
   }
-  if (narrowed || /вариант|цен|стоим|каталог|машин|в наличии|какие авто|дешев|недорог|доступн|подбер|дорог|мощн/.test(text)) {
+  if (narrowed || /вариант|цен|стоим|каталог|машин|в наличии|какие авто|дешев|недорог|доступн|подбер|дорог|мощн/.test(text) || generalCatalogQuestion.test(text.trim())) {
     cars.sort((a,b) => a.price - b.price);
     if (/мощн/.test(text)) cars.sort((a,b) => b.power - a.power);
     const results = cars.slice(0, 3);

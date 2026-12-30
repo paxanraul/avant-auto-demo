@@ -418,7 +418,7 @@ function chat(car) {
     const bubble = draw(reply);
     suggest();
     history.scrollTop = Math.min(history.scrollHeight, bubble.offsetTop - 14);
-    if (!inference || reply.action === 'trade' || /тест|запис/i.test(question)) return;
+    if (!inference || reply.local || reply.action === 'trade' || /тест|запис/i.test(question)) return;
 
     const pending = document.createElement('span');
     pending.textContent = 'Консультант печатает…';
