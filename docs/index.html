@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Демо-автосалон AVANT в Москве. Выберите новый автомобиль или автомобиль с пробегом и попробуйте запись на тест-драйв.">
+  <title>AVANT — Автосалон в Москве</title>
+  <meta name="advisor" content="catalog">
+  <link rel="icon" href="assets/avant.svg">
+  <link rel="preload" href="assets/ru.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <svg class="icons" aria-hidden="true">
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+    <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21S2 15 2 8.7C2 3 8.7 1 12 6c3.3-5 10-3 10 2.7C22 15 12 21 12 21Z"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
+    <symbol id="diagonal" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="sliders" viewBox="0 0 24 24"><circle cx="8" cy="7" r="2.5"/><path d="M2 7h3.5m5 0H22M2 17h11.5m5 0H22"/><circle cx="16" cy="17" r="2.5"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+    <symbol id="stars" viewBox="0 0 24 24"><path d="M10 4Q11 12 19 13 11 14 10 22 9 14 1 13 9 12 10 4Z" fill="currentColor"/><path d="M19 1v6m-3-3h6"/></symbol>
+    <symbol id="wheel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2.5"/><path d="M2.4 10C7 8.8 17 8.8 21.6 10m-19 4c4.8-.5 7.4 2.7 7.4 7.8M21.5 14c-4.8-.5-7.5 2.7-7.5 7.8"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  </svg>
+
+  <header class="wrap">
+    <a class="brand" href="./" aria-label="AVANT, главная"><img src="assets/avant.svg" alt="">AVANT</a>
+    <button class="menu circle" aria-label="Меню" aria-expanded="false" aria-controls="nav"><span></span><span></span></button>
+    <nav id="nav" aria-label="Основное меню">
+      <a href="#cars">Автомобили</a>
+      <button data-trade>Трейд-ин</button>
+      <a href="#about">О салоне</a>
+      <a href="#contacts">Контакты</a>
+    </nav>
+    <div class="tools">
+      <a href="#contacts" class="location"><svg><use href="#pin"/></svg>Москва</a>
+      <button class="saved circle" aria-label="Избранное" data-saved><svg><use href="#heart"/></svg><span hidden></span></button>
+      <button class="button dark" data-drive><svg><use href="#wheel"/></svg>Тест-драйв</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" aria-label="Автомобили месяца" aria-roledescription="Карусель">
+      <picture>
+        <source media="(max-width: 610px)" srcset="assets/coast-mobile.webp">
+        <img class="scene" src="assets/coast.webp" fetchpriority="high" alt="Серебристый Porsche 911 у побережья">
+      </picture>
+      <div class="feature" aria-live="polite">
+        <h1>Porsche 911</h1>
+        <p>Carrera GTS</p>
+        <strong>24 900 000 ₽</strong>
+        <button class="button light" data-detail="911">Подробнее <svg><use href="#arrow"/></svg></button>
+      </div>
+      <div class="controls">
+        <button class="circle" aria-label="Предыдущий автомобиль" data-step="-1"><svg class="back"><use href="#arrow"/></svg></button>
+        <button class="circle" aria-label="Следующий автомобиль" data-step="1"><svg><use href="#arrow"/></svg></button>
+        <div class="position"><span>01</span><div class="track"></div>03</div>
+      </div>
+    </section>
+    <section id="cars" aria-labelledby="stock-heading">
+      <div class="catalog-head">
+        <h2 id="stock-heading">Автомобили в наличии <sup id="count" aria-live="polite">9</sup></h2>
+        <div class="actions">
+          <div class="segments" role="group" aria-label="Состояние автомобиля">
+            <button data-type="all" aria-pressed="true">Все</button>
+            <button data-type="new" aria-pressed="false">Новые</button>
+            <button data-type="used" aria-pressed="false">С пробегом</button>
+          </div>
+          <button class="filters" data-filters aria-label="Фильтры"><svg><use href="#sliders"/></svg><span>Фильтры</span><b hidden></b></button>
+        </div>
+      </div>
+      <div id="active"></div>
+      <div id="results"></div>
+      <noscript>Для просмотра каталога и записи на тест-драйв включите JavaScript в браузере.</noscript>
+    </section>
+    <section id="about">
+      <img src="assets/showroom.webp" alt="Вид на автомобили и стойку приёма в демонстрационном зале AVANT" width="1190" height="436" loading="lazy">
+      <div class="visit">
+        <h2>В салоне AVANT</h2>
+        <div>
+          <p>Посмотрите несколько моделей за один визит. Для тест-драйва выберите автомобиль и удобное время.</p>
+          <button data-drive class="button dark"><svg><use href="#wheel"/></svg>Записаться на тест-драйв</button>
+        </div>
+        <div>
+          <p>Свой автомобиль можно сдать в трейд-ин. Для предварительной оценки понадобятся модель, год выпуска и пробег.</p>
+          <button data-trade class="button outline">Оценить автомобиль <svg><use href="#diagonal"/></svg></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap" id="contacts">
+    <div class="footer-row">
+      <a class="brand" href="./" aria-label="На главную"><img src="assets/avant.svg" alt="">AVANT</a>
+      <div><h3>Адрес салона</h3><p>Москва, ул. Примерная, 12</p></div>
+      <div><h3>Часы работы</h3><p>Ежедневно с 10:00 до 20:00</p></div>
+      <button class="button outline" data-chat><svg><use href="#stars"/></svg>Чат с консультантом</button>
+    </div>
+    <div class="fineprint">
+      <p>Демонстрационный автосалон. Адрес, комплектации, наличие и цены условные.</p>
+      <button data-storage>Данные и заявки</button>
+    </div>
+  </footer>
+  <button class="assistant dark" data-chat><svg><use href="#stars"/></svg>Консультант</button>
+  <dialog aria-labelledby="modal-heading" id="modal"></dialog>
+</body>
+</html>

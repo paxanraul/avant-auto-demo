@@ -1,0 +1,7 @@
+{
+  "name": "avant-auto-demo",
+  "type": "module",
+  "private": true,
+  "scripts": { "start": "node server.mjs" },
+  "engines": { "node": ">=22" }
+}
